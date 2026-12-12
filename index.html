@@ -39,11 +39,11 @@ nav a:hover{opacity:.6}
 .hero{background:var(--g);color:var(--k);min-height:100svh;padding:84px max(4vw,16px) clamp(40px,6vw,80px)}
 .word{margin:0 auto;max-width:1320px}
 .word img{width:100%;opacity:.9}
-.ab{max-width:1320px;margin:clamp(28px,4vw,56px) auto 0;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
+.ab{max-width:1320px;margin:clamp(16px,3vw,40px) auto 0;min-height:calc(100svh - 160px);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
 .ph1{position:relative}
 .ph1 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:28px 28px 28px 0;filter:grayscale(1) contrast(1.05)}
 .ph1::after{content:"";position:absolute;left:0;bottom:0;width:13%;aspect-ratio:1;background:var(--g);border-radius:0 26px 0 0}
-.ab h2{font-size:clamp(44px,6vw,84px);margin:10px 0 22px}
+.ab h1{font-weight:900;text-transform:uppercase;font-size:clamp(44px,6vw,84px);margin:10px 0 22px}
 .ab p{margin:0 0 16px;max-width:52ch;font-size:17px;color:#1d1d1d}
 .ab p b{font-family:"Inter Tight",sans-serif;text-transform:uppercase;font-size:13px;display:block;color:#555;font-weight:600}
 .ab .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
@@ -150,12 +150,11 @@ footer img{width:64px}
 
 <!-- HERO -->
 <header id="inicio" class="hero">
-  <h1 class="word"><img src="assets/logo-negro.png" alt="ONE Barber"></h1>
   <div class="ab">
     <div class="ph1"><img src="assets/alan.jpg" alt="Alan, dueño y barbero de ONE Barber"></div>
     <div>
       <span class="mini">Dueño y barbero</span>
-      <h2>Hola, soy Alan.</h2>
+      <h1>Hola, soy Alan.</h1>
       <p>ONE nació de las ganas de hacer las cosas bien, corte por corte. Acá no venís a ser un número más: venís a charlar, a relajarte un rato y a salir con el corte que tenías en la cabeza (o uno mejor).</p>
       <p><b>Mi misión</b>Que te levantes de la silla sintiéndote vos, pero en tu mejor versión. Sin apuro, escuchando lo que querés y cuidando cada detalle, desde el fade hasta la última línea.</p>
       <p><b>Mi visión</b>Que ONE sea ese lugar de la ciudad donde la barbería se vive como cultura: buena música, buena onda y cortes que hablen por vos.</p>
