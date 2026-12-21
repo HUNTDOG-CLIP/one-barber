@@ -17,7 +17,6 @@ body{font:16px/1.45 Inter,system-ui,sans-serif;color:var(--w);background:var(--k
 button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}
 :focus-visible{outline:2px solid var(--w);outline-offset:3px}
 h1,h2,li b{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
-.prueba{background:var(--g);color:var(--k);padding:11px 20px;font-size:15px}
 .caja{max-width:760px;margin:auto;padding:0 20px}
 header{padding-top:28px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between}
 header img{width:84px}
@@ -40,7 +39,7 @@ li.oculto .mini,li.oculto .txt{opacity:.5}
 .btn{border:0;border-radius:12px;min-height:48px;padding:0 24px;font-weight:600;background:var(--w);color:var(--k)}
 #agregar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);white-space:nowrap;box-shadow:0 0 0 8px var(--k)}
 .campo{display:block;font-weight:500;margin-bottom:16px}.campo small{font-weight:400;color:var(--g);font-size:14px}
-.campo input{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;border:1px solid #777;border-radius:12px;background:var(--k)}
+.campo input,.campo select{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;border:1px solid #777;border-radius:12px;background:var(--k)}
 .campo input[type=file]{padding:10px 14px;height:auto}
 #ver{width:128px;height:160px;object-fit:cover;border-radius:12px;margin-bottom:16px;background:var(--k)}
 dialog{width:min(500px,94vw);max-height:92dvh;margin:auto;border:1px solid var(--l);border-radius:20px;padding:26px;color:var(--w);background:var(--k2)}
@@ -49,70 +48,80 @@ h2{font-weight:900;font-size:28px;margin-bottom:18px}
 .pie{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 [role=alert]{color:#ffb4a6}[role=alert]:not(:empty){margin:10px 0}
 #acceso{max-width:400px;margin:9vh auto 0}#acceso img{width:110px;margin-bottom:28px}#acceso h1+p{margin:8px 0 22px;color:var(--g)}
-@media(max-width:520px){li{grid-template-columns:auto 1fr}li .acc{grid-column:1/-1;display:flex;justify-content:space-between}li.sinfoto{grid-template-columns:1fr auto}li.sinfoto .acc{grid-column:auto}}
+@media(max-width:520px){.pest{gap:6px}.pest button{flex:auto;padding:0 6px;font-size:15px}li{grid-template-columns:auto 1fr}li .acc{grid-column:1/-1;display:flex;justify-content:space-between}li.sinfoto{grid-template-columns:1fr auto}li.sinfoto .acc{grid-column:auto}}
 </style>
 </head>
 <body>
-<p class="prueba" id="prueba" hidden>Versión de prueba, todavía sin contraseña. Los cambios se guardan solo en este navegador.</p>
 <main class="caja" id="entrar" hidden><form id="acceso"><img src="assets/logo-blanco.png" alt="ONE Barber"><h1>Entrar al panel</h1><p>Solo para el dueño.</p>
 <label class="campo">Correo<input name="correo" type="email" autocomplete="username" required></label><label class="campo">Contraseña<input name="clave" type="password" autocomplete="current-password" required></label>
 <p id="no" role="alert"></p><button class="btn">Entrar</button></form></main>
 <div class="caja" id="panel" hidden>
-<header><h1>Mi página</h1><div><a class="enlace" href="index.html" target="_blank">Ver la página</a><button class="enlace" id="salir" hidden>Salir</button></div></header>
+<header><h1>Mi página</h1><div><a class="enlace" href="index.html" target="_blank">Ver la página</a><button class="enlace" id="salir">Salir</button></div></header>
 <div class="pest" role="tablist"></div>
-<main id="lista" role="tabpanel"><p id="aviso" role="alert"></p><ul id="filas"></ul><p id="p-reiniciar" style="margin-top:24px" hidden><button class="enlace" id="reiniciar">Volver a los datos iniciales</button></p></main>
+<main id="lista" role="tabpanel"><p id="aviso" role="alert"></p><ul id="filas"></ul></main>
 <button class="btn" id="agregar"></button>
 </div>
 <dialog id="ficha" aria-labelledby="titulo"><form id="form" novalidate><h2 id="titulo"></h2><img id="ver" alt="Vista previa de la foto"><div id="campos"></div><p id="error" role="alert"></p>
 <div class="pie"><button class="btn">Guardar</button><button type="button" class="enlace" id="cancelar">Cancelar</button><button type="button" class="enlace" id="borrar">Borrar</button></div></form></dialog>
 <script src="datos.js"></script>
 <script>
+const cuando=x=>new Date(x.inicio).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})+', '+x.inicio.slice(11,16);
+const barbero=x=>D.equipo.length>1&&'Con '+D.equipo.find(m=>m.id==x.barbero)?.nombre;
 const TIPOS={
+ turnos:{t:'Turnos',uno:'turno',nombre:cuando,borrar:'Cancelar turno',campos:[['dia','Día'],['hora','Hora'],['minutos','Cuánto dura, en minutos','','Para bloquear un día entero, 9:00 y 720'],['barbero','Barbero'],['nota','Nota',120,'Cliente, servicio o motivo. Solo se ve acá']],pie:x=>[x.nota,dura(x.minutos),barbero(x)]},
  productos:{t:'Productos',uno:'producto',campos:[['nombre','Nombre',60],['detalle','Detalle','80','Opcional. Tamaño, tipo o color'],['precio','Precio en bolivianos','','Solo el número. Vacío muestra una raya'],['foto','Foto']],pie:x=>[x.detalle,bs(x.precio)]},
  equipo:{t:'Equipo',uno:'integrante',campos:[['nombre','Nombre',60],['rol','Rol',80,'Ej: Barbero'],['especialidad','Especialidad',80],['experiencia','Experiencia',80,'Ej: 5 años'],['instagram','Instagram',80,'Ej: @usuario'],['whatsapp','WhatsApp',20,'Vacío, las reservas llegan al de Alan'],['foto','Foto']],pie:x=>[x.rol,x.especialidad]},
- servicios:{t:'Servicios',uno:'servicio',campos:[['nombre','Nombre',60],['precio','Precio en bolivianos','','Solo el número. Vacío muestra un botón para cotizar']],pie:x=>[x.precio==null?'A cotizar':bs(x.precio)]}};
-let D={},tipo='productos',cual=-1,foto=null,sb;const F=$('#form'),V=$('#ficha'),A=$('#acceso');
+ servicios:{t:'Servicios',uno:'servicio',campos:[['nombre','Nombre',60],['precio','Precio en bolivianos','','Solo el número. Vacío muestra un botón para cotizar'],['minutos','Cuánto dura, en minutos','','Ej: 60. Con esto se calculan los horarios libres']],pie:x=>[x.precio==null?'A cotizar':bs(x.precio),dura(x.minutos)]}};
+let D={},tipo='turnos',cual=-1,foto=null,sb;const F=$('#form'),V=$('#ficha'),A=$('#acceso');
 const FALLO='No se guardó. Revisá la conexión y probá de nuevo. Si sigue, salí y volvé a entrar.';
+const nombre=x=>(TIPOS[tipo].nombre||(x=>x.nombre))(x);
 const conFoto=()=>TIPOS[tipo].campos.some(c=>c[0]=='foto');
 function pintar(){const T=TIPOS[tipo];
  $('.pest').innerHTML=Object.entries(TIPOS).map(([k,x])=>`<button role="tab" aria-selected="${k==tipo}" data-t="${k}">${x.t}</button>`).join('');
  $('#agregar').textContent='Agregar '+T.uno;
- $('#filas').innerHTML=D[tipo].map((x,i)=>`<li class="${conFoto()?'':'sinfoto'}${x.visible===false?' oculto':''}">${conFoto()?`<img class="mini" src="${esc(x.foto||'assets/isotipo-blanco.png')}" alt="">`:''}<div class="txt"><b>${esc(x.nombre)}</b>${T.pie(x).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div><div class="acc">${tipo=='productos'?`<button class="llave" role="switch" aria-checked="${x.visible}" aria-label="${esc(x.nombre)}, se ve en la página" data-i="${i}">${x.visible?'En la página':'Oculto'}</button>`:''}<button class="enlace" data-e="${i}" aria-label="Editar ${esc(x.nombre)}">Editar</button></div></li>`).join('')||`<li>Todavía no hay nada acá. Tocá "Agregar ${T.uno}".</li>`}
+ $('#filas').innerHTML=D[tipo].map((x,i)=>`<li class="${conFoto()?'':'sinfoto'}${x.visible===false?' oculto':''}">${conFoto()?`<img class="mini" src="${esc(x.foto||'assets/isotipo-blanco.png')}" alt="">`:''}<div class="txt"><b>${esc(nombre(x))}</b>${T.pie(x).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div><div class="acc">${tipo=='productos'?`<button class="llave" role="switch" aria-checked="${x.visible}" aria-label="${esc(nombre(x))}, se ve en la página" data-i="${i}">${x.visible?'En la página':'Oculto'}</button>`:''}<button class="enlace" data-e="${i}" aria-label="Editar ${esc(nombre(x))}">Editar</button></div></li>`).join('')||`<li class="sinfoto">${tipo=='turnos'?'No hay turnos desde hoy. Se agregan al confirmar desde WhatsApp, o a mano.':'Todavía no hay nada acá.'}</li>`}
 // La foto se achica antes de subirla: las del celular pesan varios megas.
-async function achicar(archivo){const b=await createImageBitmap(archivo),k=Math.min(1,(sb?1300:700)/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;
+async function achicar(archivo){const b=await createImageBitmap(archivo),k=Math.min(1,1300/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;
  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);return c}
 const CARPETA=SUPA_URL+'/storage/v1/object/public/fotos/';
 const tirar=f=>f?.startsWith(CARPETA)&&sb.storage.from('fotos').remove([f.slice(CARPETA.length)]).catch(()=>{}); // si falla queda una foto suelta, no molesta
-// Guarda (nuevo si i es -1) o borra (sin x). Sin Supabase, queda en este navegador.
-async function grabar(i,x,lienzo){const L=D[tipo],viejo=L[i];
- if(sb){let nueva;
-  if(lienzo){nueva=crypto.randomUUID()+'.jpg';const{error}=await sb.storage.from('fotos').upload(nueva,await new Promise(r=>lienzo.toBlob(r,'image/jpeg',.85)),{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;x.foto=CARPETA+nueva}
-  const t=sb.from(tipo),{id,...f}=x||{},{data,error}=await(!x?t.delete().eq('id',viejo.id):i<0?t.insert(f):t.update(f).eq('id',viejo.id)).select();
-  if(error||!data.length){if(nueva)tirar(x.foto);throw error||'sin permiso'} // sin permiso, la base no da error: devuelve cero filas
-  if(viejo&&viejo.foto!=x?.foto)tirar(viejo.foto);if(x)x=data[0];
- }else if(x){if(lienzo)x.foto=lienzo.toDataURL('image/jpeg',.8);x.id??=Date.now()}
- const nuevo=x?i<0?[...L,x]:L.map((a,k)=>k==i?x:a):L.filter((_,k)=>k!=i);
- if(!sb)localStorage.setItem(CLAVE,JSON.stringify({...D,[tipo]:nuevo}));
- D[tipo]=nuevo;pintar()}
-async function con(b,hacer,donde){b.disabled=true;$(donde).textContent='';try{await hacer();return true}catch(e){$(donde).textContent=e?.name=='QuotaExceededError'?'La prueba se quedó sin espacio para fotos. Con Supabase conectado no pasa.':FALLO}finally{b.disabled=false}}
-function abrir(i){cual=i;foto=null;const T=TIPOS[tipo],x=D[tipo][i]||{};
- $('#titulo').textContent=(i<0?'Agregar ':'Editar ')+T.uno;$('#borrar').hidden=i<0;$('#error').textContent='';
+// Guarda (nuevo si i es -1) o borra (sin x).
+async function grabar(i,x,lienzo){const L=D[tipo],viejo=L[i];let nueva;
+ if(lienzo){nueva=crypto.randomUUID()+'.jpg';const{error}=await sb.storage.from('fotos').upload(nueva,await new Promise(r=>lienzo.toBlob(r,'image/jpeg',.85)),{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;x.foto=CARPETA+nueva}
+ const t=sb.from(tipo),{id,...f}=x||{},{data,error}=await(!x?t.delete().eq('id',viejo.id):i<0?t.insert(f):t.update(f).eq('id',viejo.id)).select();
+ if(error||!data.length){if(nueva)tirar(x.foto);throw error||'sin permiso'} // sin permiso, la base no da error: devuelve cero filas
+ if(viejo&&viejo.foto!=x?.foto)tirar(viejo.foto);
+ D[tipo]=x?i<0?[...L,data[0]]:L.map((a,k)=>k==i?data[0]:a):L.filter((_,k)=>k!=i);
+ if(tipo=='turnos')D.turnos.sort((a,b)=>a.inicio<b.inicio?-1:1);
+ if(tipo=='equipo'&&!x)D.turnos=D.turnos.filter(t=>t.barbero!=viejo.id);
+ pintar()}
+async function con(b,hacer,donde){b.disabled=true;$(donde).textContent='';try{await hacer();return true}catch(e){$(donde).textContent=e?.code=='23P01'?'Ese horario ya está ocupado. Elegí otra hora o cancelá el turno que está ahí.':FALLO}finally{b.disabled=false}}
+function abrir(i,x=D[tipo][i]||{},titulo){cual=i;foto=null;const T=TIPOS[tipo];
+ if(x.inicio)x={...x,dia:x.inicio.slice(0,10),hora:x.inicio.slice(11,16)};
+ $('#titulo').textContent=titulo||(i<0?'Agregar ':'Editar ')+T.uno;$('#borrar').hidden=i<0;$('#borrar').textContent=T.borrar||'Borrar';$('#error').textContent='';
  $('#ver').hidden=!x.foto;if(x.foto)$('#ver').src=x.foto;
- $('#campos').innerHTML=T.campos.map(([k,n,max,ayuda])=>`<label class="campo">${n}${ayuda?` <small>${ayuda}</small>`:''}<input name="${k}" ${k=='foto'?'type="file" accept="image/*"':`value="${esc(x[k]??'')}" autocomplete="off" ${max?`maxlength="${max}"`:''} ${k=='precio'?'inputmode="numeric"':k=='whatsapp'?'inputmode="tel"':''}`}></label>`).join('');V.showModal()}
+ $('#campos').innerHTML=T.campos.map(([k,n,max,ayuda])=>`<label class="campo"${k=='barbero'&&D.equipo.length<2?' hidden':''}>${n}${ayuda?` <small>${ayuda}</small>`:''}${k=='barbero'?`<select name="barbero">${D.equipo.map(m=>`<option value="${m.id}"${m.id==x.barbero?' selected':''}>${esc(m.nombre)}</option>`).join('')}</select>`:`<input name="${k}" ${k=='foto'?'type="file" accept="image/*"':`value="${esc(x[k]??(k=='minutos'?60:''))}" autocomplete="off" ${max?`maxlength="${max}"`:''} ${{dia:'type="date"',hora:'type="time"',precio:'inputmode="numeric"',minutos:'inputmode="numeric"',whatsapp:'inputmode="tel"'}[k]||''}`}>`}</label>`).join('');V.showModal()}
 F.onchange=async e=>{if(e.target.name!='foto'||!e.target.files[0])return;$('#error').textContent='';
  try{foto=await achicar(e.target.files[0]);$('#ver').src=foto.toDataURL('image/jpeg',.7);$('#ver').hidden=false}catch{foto=null;e.target.value='';$('#error').textContent='No pudimos abrir esa foto. Probá con una JPG o PNG.'}};
 F.onsubmit=async e=>{e.preventDefault();const x=cual<0?(tipo=='productos'?{visible:true}:{}):{...D[tipo][cual]};
  for(const[k]of TIPOS[tipo].campos)if(k!='foto')x[k]=F.elements[k].value.trim();
- if(!x.nombre)return $('#error').textContent='Escribí el nombre.';
+ if('minutos'in x){if(!/^\d{1,3}$/.test(x.minutos)||x.minutos<5||x.minutos>(tipo=='turnos'?720:480))return $('#error').textContent=`La duración va en minutos, de 5 a ${tipo=='turnos'?720:480}.`;x.minutos=+x.minutos}
+ if(tipo=='turnos'){if(!x.dia||!x.hora)return $('#error').textContent='Elegí el día y la hora.';x.inicio=`${x.dia}T${x.hora}`;delete x.dia;delete x.hora}
+ else if(!x.nombre)return $('#error').textContent='Escribí el nombre.';
  if('precio'in x){if(!/^\d{0,5}$/.test(x.precio))return $('#error').textContent='Escribí el precio solo con números, sin puntos ni letras.';x.precio=x.precio?+x.precio:null}
  if(x.whatsapp&&!/^(591)?\d{8}$/.test(x.whatsapp.replace(/[\s+()-]/g,'')))return $('#error').textContent='El WhatsApp tiene que tener 8 números.';
  if(await con(e.submitter||F.querySelector('.btn'),()=>grabar(cual,x,foto),'#error'))V.close()};
 $('.pest').onclick=e=>{const b=e.target.closest('button');if(b){tipo=b.dataset.t;$('#aviso').textContent='';pintar();$('.pest [aria-selected=true]').focus()}};
 $('#filas').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)return abrir(+b.dataset.e);const i=+b.dataset.i,x=D[tipo][i];await con(b,()=>grabar(i,{...x,visible:!x.visible}),'#aviso');$(`[data-i="${i}"]`)?.focus()};
 $('#agregar').onclick=()=>abrir(-1);$('#cancelar').onclick=()=>V.close();
-$('#borrar').onclick=async e=>{const b=e.currentTarget;if(confirm(`¿Borrar "${D[tipo][cual].nombre}"? No se puede deshacer.`)&&await con(b,()=>grabar(cual),'#error'))V.close()};
-$('#reiniciar').onclick=()=>{if(confirm('Se pierden los cambios de prueba. ¿Seguimos?')){localStorage.removeItem(CLAVE);traer()}};
-const traer=()=>cargar().then(x=>{D=x;$('#agregar').hidden=false;pintar()}).catch(()=>{$('#agregar').hidden=true;$('#aviso').textContent='No pudimos cargar los datos. Revisá la conexión y recargá la página.'});
+$('#borrar').onclick=async e=>{const b=e.currentTarget;if(confirm(`¿${tipo=='turnos'?'Cancelar el turno del':'Borrar'} "${nombre(D[tipo][cual])}"? No se puede deshacer.`)&&await con(b,()=>grabar(cual),'#error'))V.close()};
+const traer=async()=>{try{const[d,{data,error}]=await Promise.all([cargar(),sb.from('turnos').select().gte('inicio',hoy().slice(0,10)).order('inicio')]);if(error)throw error;D={...d,turnos:data};$('#agregar').hidden=false;pintar();confirmar()}
+ catch{$('#agregar').hidden=true;$('#aviso').textContent='No pudimos cargar los datos. Revisá la conexión y recargá la página.'}};
+// El enlace del WhatsApp trae el pedido en el #. Solo llena la ficha: se guarda cuando el barbero lo revisa y toca Guardar.
+function confirmar(){const q=new URLSearchParams(location.hash.slice(1)),d=q.get('d'),h=q.get('h');if(!d||!D.turnos)return;history.replaceState(null,'',location.pathname);
+ if(!/^\d{4}-\d\d-\d\d$/.test(d)||!/^\d\d:\d\d$/.test(h))return $('#aviso').textContent='El enlace del turno está incompleto. Agregalo a mano.';
+ if(V.open)V.close();tipo='turnos';pintar();abrir(-1,{inicio:`${d}T${h}`,minutos:q.get('m')||60,barbero:q.get('b'),nota:(q.get('s')||'').slice(0,120)},'Confirmar turno')}
+addEventListener('hashchange',confirmar);
 const ver=dentro=>{$('#entrar').hidden=dentro;$('#panel').hidden=!dentro;if(dentro)traer()};
 // Entrar no alcanza: la cuenta también tiene que estar anotada como dueño.
 async function esDueno(){const{data,error}=await sb.from('duenos').select('id');if(error)throw error;if(data.length)return true;await sb.auth.signOut();$('#no').textContent='Esta cuenta no tiene permiso para usar el panel.'}
@@ -123,8 +132,6 @@ A.onsubmit=async e=>{e.preventDefault();const b=A.querySelector('.btn');b.disabl
  catch{$('#no').textContent='No pudimos entrar. Revisá la conexión y probá de nuevo.'}b.disabled=false};
 $('#salir').onclick=()=>sb.auth.signOut({scope:'local'});
 (async()=>{
- if(!SUPA_URL){$('#prueba').hidden=$('#p-reiniciar').hidden=false;return ver(true)}
- $('#salir').hidden=false;
  try{const{createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm');sb=createClient(SUPA_URL,SUPA_CLAVE);
   const{data}=await sb.auth.getSession();ver(!!data.session&&!!await esDueno())}
  catch{ver(false);$('#no').textContent='No pudimos conectar. Revisá la conexión y recargá la página.'}
