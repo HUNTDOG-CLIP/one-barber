@@ -231,7 +231,7 @@ footer img{width:64px}
       <fieldset><legend>Armá tu reserva</legend><p>Marcá uno o varios servicios.</p><div class="price" id="precios"></div></fieldset>
       <div class="cuando">
         <label>Día <small>Lunes a sábado</small><input type="date" name="dia"></label>
-        <label>Hora <small>Desde las 9:00</small><input type="time" name="hora" min="09:00"></label>
+        <label>Hora <small>De 9:00 a 21:00</small><input type="time" name="hora" min="09:00" max="20:59"></label>
         <label id="quien" hidden>Con quién<select name="con"></select></label>
       </div>
       <div class="cta"><p class="total" aria-live="polite" id="total"></p><button class="btn dk">Enviar por WhatsApp →</button></div>
@@ -264,7 +264,7 @@ footer img{width:64px}
       <div><dt>Ubicación</dt><dd><a href="https://maps.app.goo.gl/XywMJFwhDePupcVh8" target="_blank" rel="noopener">Ver en Google Maps ↗</a></dd></div>
       <div><dt>WhatsApp</dt><dd><a class="wa" href="#">+591 67985936</a></dd></div>
       <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/alanxcutz_/" target="_blank" rel="noopener">@alanxcutz_</a></dd></div>
-      <div><dt>Horario</dt><dd>Lunes a sábado<br>desde las 9:00</dd></div>
+      <div><dt>Horario</dt><dd>Lunes a sábado<br>de 9:00 a 21:00</dd></div>
     </dl>
     <iframe class="map" title="Ubicación de ONE Barber" src="https://maps.google.com/maps?q=-17.8267623,-63.1354463&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
   </div>
@@ -288,7 +288,7 @@ footer img{width:64px}
   const total=l=>{const con=l.filter(x=>x.precio!=null),n=con.reduce((a,x)=>a+x.precio,0);return!con.length?'a cotizar':con.length<l.length?`Bs ${n} + lo que falta cotizar`:`Bs ${n}`};
   const sumar=()=>{const l=elegidos();$('#total').textContent=l.length?`${l.length} ${l.length==1?'servicio':'servicios'}. Total: ${total(l)}`:'Todavía no elegiste servicios.'};
   const hoy=()=>{const f=new Date();return new Date(f-f.getTimezoneOffset()*6e4).toISOString()}; // en hora local
-  const revisar=(l,dia,hora,ahora=hoy())=>!l.length?'Marcá al menos un servicio.':!dia?'Elegí el día.':dia<ahora.slice(0,10)?'Ese día ya pasó. Elegí otro.':new Date(dia+'T12:00').getDay()==0?'Los domingos no atendemos. Elegí de lunes a sábado.':!hora?'Elegí la hora.':hora<'09:00'?'Atendemos desde las 9:00. Elegí otra hora.':dia+'T'+hora<ahora.slice(0,16)?'Esa hora ya pasó. Elegí otra.':'';
+  const revisar=(l,dia,hora,ahora=hoy())=>!l.length?'Marcá al menos un servicio.':!dia?'Elegí el día.':dia<ahora.slice(0,10)?'Ese día ya pasó. Elegí otro.':new Date(dia+'T12:00').getDay()==0?'Los domingos no atendemos. Elegí de lunes a sábado.':!hora?'Elegí la hora.':hora<'09:00'||hora>='21:00'?'Atendemos de 9:00 a 21:00. Elegí otra hora.':dia+'T'+hora<ahora.slice(0,16)?'Esa hora ya pasó. Elegí otra.':'';
   R.dia.min=hoy().slice(0,10);
   R.onchange=()=>{sumar();$('#falta').textContent=''};
   R.onsubmit=e=>{e.preventDefault();const l=elegidos(),dia=R.dia.value,hora=R.hora.value,m=D.equipo[R.con.value],falta=revisar(l,dia,hora);
