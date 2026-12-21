@@ -90,18 +90,42 @@ nav a:hover{opacity:.6}
 .feat p{margin:0;color:#444;max-width:32ch}
 @media(max-width:760px){.feat{grid-template-columns:minmax(0,1fr)}}
 .price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,80px)}
-.price div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0;border-bottom:1px solid #cfcfcf}
 .price b{font:800 clamp(20px,2vw,26px) "Inter Tight",sans-serif;text-transform:uppercase}
 .price span{font:400 20px "Inter Tight",sans-serif;color:#888}
 @media(max-width:760px){.price{grid-template-columns:minmax(0,1fr)}}
+.price label{display:flex;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid #cfcfcf;cursor:pointer}
+.price input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--k)}
+.price span{margin-left:auto;white-space:nowrap}
+.price .cot{margin-left:auto;padding:9px 14px;border:2px solid var(--k);border-radius:12px;font-weight:600;font-size:14px;line-height:1.2;text-align:center}
+.price .cot:hover{background:var(--k);color:var(--w)}
+.price label:has(:checked) span{color:var(--k)}
+.sv form{color-scheme:light}
+.sv fieldset{border:0;margin:0;padding:0}
+.sv legend{padding:0;font:800 clamp(28px,3.4vw,44px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em}
+.sv fieldset p{margin:10px 0 14px;color:#444}
+.cuando{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin-top:32px}
+.cuando label{font-weight:600}.cuando small{font-weight:400;font-size:14px;color:#555;margin-left:6px}
+.cuando input,.cuando select{display:block;width:100%;height:50px;margin-top:8px;padding:0 14px;border:1px solid #777;border-radius:12px;background:#fff;color:var(--k);font:16px Inter,sans-serif}
+.sv form :focus-visible{outline:2px solid var(--k);outline-offset:3px}
+.total{margin:0;font:800 clamp(22px,2.4vw,30px)/1.15 "Inter Tight",sans-serif}
+#falta{margin:14px 0 0;color:#a31515;font-weight:600}
 .sv .cta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;margin-top:clamp(32px,4vw,56px)}
 
 /* productos */
-.pr .hd{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:clamp(28px,4vw,48px)}
+.pr .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:clamp(28px,4vw,48px)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:clamp(10px,1.6vw,20px)}
-.card .ph{aspect-ratio:1;background:var(--k2);display:grid;place-items:center;border-radius:18px}
-.card .ph img{width:22%;opacity:.18}
-.card div{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px}
+.card{display:flex;flex-direction:column}
+.card .ph{aspect-ratio:4/5;background:var(--k2);display:grid;place-items:center;border-radius:18px;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .ph img{transform:scale(1.03)}
+.card .ph img.sin{width:22%;height:auto;opacity:.18}
+.card h3{font-weight:800;font-size:20px;line-height:1.1;letter-spacing:-.02em;margin:16px 0 6px}
+.card p{margin:0 0 10px;font-size:14px;color:var(--g)}
+.card strong{font:800 24px "Inter Tight",sans-serif;margin:auto 0 14px}
+.card .btn{padding:0 12px;border-radius:12px;text-align:center}
+.nada{grid-column:1/-1;margin:0;font-size:17px;color:var(--g)}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}.card h3{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.card .ph img{transition:none}}
 
 /* equipo */
 .eq{background:var(--g);color:var(--k)}
@@ -145,7 +169,7 @@ footer img{width:64px}
   <div class="lk">
     <a href="#trabajos">Trabajos</a><a href="#servicios">Servicios</a><a href="#productos">Productos</a><a href="#equipo">Equipo</a><a href="#contacto">Contacto</a>
   </div>
-  <a class="wa" href="#">Reservar</a>
+  <a href="#reserva">Reservar</a>
 </nav>
 
 <!-- HERO -->
@@ -158,7 +182,7 @@ footer img{width:64px}
       <p>ONE nació de las ganas de hacer las cosas bien, corte por corte. Acá no venís a ser un número más: venís a charlar, a relajarte un rato y a salir con el corte que tenías en la cabeza (o uno mejor).</p>
       <p><b>Mi misión</b>Que te levantes de la silla sintiéndote vos, pero en tu mejor versión. Sin apuro, escuchando lo que querés y cuidando cada detalle, desde el fade hasta la última línea.</p>
       <p><b>Mi visión</b>Que ONE sea ese lugar de la ciudad donde la barbería se vive como cultura: buena música, buena onda y cortes que hablen por vos.</p>
-      <div class="cta"><a class="btn dk wa" href="#">Reservá por WhatsApp →</a><a class="btn ol" href="https://www.instagram.com/alanxcutz_/" target="_blank" rel="noopener">Instagram</a></div>
+      <div class="cta"><a class="btn dk" href="#reserva">Reservá tu turno →</a><a class="btn ol" href="https://www.instagram.com/alanxcutz_/" target="_blank" rel="noopener">Instagram</a></div>
     </div>
   </div>
 </header>
@@ -201,25 +225,25 @@ footer img{width:64px}
     <div class="feat">
       <div><i>01 / 03</i><h3>Cortes de precisión</h3><p>Técnicas modernas, acabado artesanal. Cada línea y cada detalle importa.</p></div>
       <div><i>02 / 03</i><h3>Estilo personal</h3><p>Tu look, tu identidad. Te asesoramos para encontrar el corte que te define.</p></div>
-      <div><i>03 / 03</i><h3>Reserva online</h3><p>Escribinos por WhatsApp, elegí tu horario y listo. Sin vueltas.</p></div>
+      <div><i>03 / 03</i><h3>Reserva online</h3><p>Elegí tus servicios, el día y la hora, y mandá todo junto por WhatsApp.</p></div>
     </div>
-    <!-- Completar precios cuando estén disponibles -->
-    <div class="price">
-      <div><b>Corte</b><span>—</span></div>
-      <div><b>Corte + barba</b><span>—</span></div>
-      <div><b>Fade / degradado</b><span>—</span></div>
-      <div><b>Diseño freestyle</b><span>—</span></div>
-      <div><b>Perfilado de barba</b><span>—</span></div>
-      <div><b>—</b><span>—</span></div>
-    </div>
-    <div class="cta"><p class="mini" style="margin:0;color:#555">Precios por confirmar.</p><a class="btn dk wa" href="#">Reservar turno →</a></div>
+    <form id="reserva" novalidate>
+      <fieldset><legend>Armá tu reserva</legend><p>Marcá uno o varios servicios.</p><div class="price" id="precios"></div></fieldset>
+      <div class="cuando">
+        <label>Día <small>Lunes a sábado</small><input type="date" name="dia"></label>
+        <label>Hora <small>Desde las 9:00</small><input type="time" name="hora" min="09:00"></label>
+        <label id="quien" hidden>Con quién<select name="con"></select></label>
+      </div>
+      <div class="cta"><p class="total" aria-live="polite" id="total"></p><button class="btn dk">Enviar por WhatsApp →</button></div>
+      <p id="falta" role="alert"></p>
+    </form>
   </div>
 </section>
 
 <!-- PRODUCTOS -->
 <section id="productos" class="band pr">
   <div class="wrap">
-    <div class="hd"><h2>Productos</h2><span class="mini blank">Catálogo próximamente</span></div>
+    <div class="hd"><h2>Productos</h2><span class="mini blank">Precios en bolivianos</span></div>
     <div class="cards" id="cards"></div>
   </div>
 </section>
@@ -228,13 +252,7 @@ footer img{width:64px}
 <section id="equipo" class="band eq">
   <div class="wrap">
     <h2>El equipo</h2>
-    <div class="team">
-      <a class="mb wa" href="#" aria-label="Escribile a Alan por WhatsApp para reservar"><div class="ph"><img class="pf" src="assets/alan.jpg" alt=""></div><h3>Alan</h3>
-        <dl><dt>Rol</dt><dd>Dueño y barbero</dd><dt>Especialidad</dt><dd>Fades, texturas y diseños</dd><dt>Experiencia</dt><dd>—</dd><dt>Instagram</dt><dd>@alanxcutz_</dd></dl>
-        <span class="go">Reservar con Alan por WhatsApp →</span></a>
-      <div class="mb vac"><div class="ph"><img src="assets/isotipo-negro.png" alt=""></div><h3>Vacante abierta</h3><p>Buscamos barbero con ganas de sumarse al equipo de ONE.</p></div>
-      <div class="mb vac"><div class="ph"><img src="assets/isotipo-negro.png" alt=""></div><h3>Vacante abierta</h3><p>Buscamos barbero con ganas de sumarse al equipo de ONE.</p></div>
-    </div>
+    <div class="team" id="team"></div>
   </div>
 </section>
 
@@ -255,18 +273,43 @@ footer img{width:64px}
 <footer>
   <img src="assets/logo-blanco.png" alt="ONE">
   <span>© 2026 ONE Barber · Todos los derechos reservados</span>
-  <a class="btn wa" href="#">Reservar turno →</a>
+  <a class="btn" href="#reserva">Reservar turno →</a>
 </footer>
 
+<script src="datos.js"></script>
 <script>
 {
-  // Productos: completar nombre y precio
-  const P=[['—','—'],['—','—'],['—','—'],['—','—']];
-  document.getElementById('cards').innerHTML=P.map(p=>`<div class="card"><div class="ph"><img src="assets/isotipo-blanco.png" alt=""></div><div><span>${p[0]}</span><span class="blank">${p[1]}</span></div></div>`).join('');
-
   // WhatsApp de Alan con mensaje predeterminado
-  const WA='https://wa.me/59167985936?text='+encodeURIComponent('Buenas, quiero reservar un turno, ¿qué horarios tenés disponibles?');
-  document.querySelectorAll('a.wa').forEach(a=>{a.href=WA;a.target='_blank';a.rel='noopener'});
+  $$('a.wa').forEach(a=>{a.href=wa('Buenas, quiero reservar un turno, ¿qué horarios tenés disponibles?');a.target='_blank';a.rel='noopener'});
+
+  // Reserva: suma los servicios marcados y arma el mensaje. El turno queda firme cuando el barbero responde.
+  const R=$('#reserva');let D;
+  const elegidos=()=>[...R.querySelectorAll('#precios :checked')].map(c=>D.servicios[c.value]);
+  const total=l=>{const con=l.filter(x=>x.precio!=null),n=con.reduce((a,x)=>a+x.precio,0);return!con.length?'a cotizar':con.length<l.length?`Bs ${n} + lo que falta cotizar`:`Bs ${n}`};
+  const sumar=()=>{const l=elegidos();$('#total').textContent=l.length?`${l.length} ${l.length==1?'servicio':'servicios'}. Total: ${total(l)}`:'Todavía no elegiste servicios.'};
+  const hoy=()=>{const f=new Date();return new Date(f-f.getTimezoneOffset()*6e4).toISOString()}; // en hora local
+  const revisar=(l,dia,hora,ahora=hoy())=>!l.length?'Marcá al menos un servicio.':!dia?'Elegí el día.':dia<ahora.slice(0,10)?'Ese día ya pasó. Elegí otro.':new Date(dia+'T12:00').getDay()==0?'Los domingos no atendemos. Elegí de lunes a sábado.':!hora?'Elegí la hora.':hora<'09:00'?'Atendemos desde las 9:00. Elegí otra hora.':dia+'T'+hora<ahora.slice(0,16)?'Esa hora ya pasó. Elegí otra.':'';
+  R.dia.min=hoy().slice(0,10);
+  R.onchange=()=>{sumar();$('#falta').textContent=''};
+  R.onsubmit=e=>{e.preventDefault();const l=elegidos(),dia=R.dia.value,hora=R.hora.value,m=D.equipo[R.con.value],falta=revisar(l,dia,hora);
+    $('#falta').textContent=falta;if(falta)return;
+    const texto=['Buenas, quiero reservar un turno en ONE Barber:',...l.map(x=>`- ${x.nombre}: ${x.precio==null?'a cotizar':bs(x.precio)}`),`Total: ${total(l)}`,'',`Día: ${new Date(dia+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}`,`Hora: ${hora}`,...(m&&D.equipo.length>1?[`Con: ${m.nombre}`]:[]),'','¿Está disponible?'].join('\n');
+    const url=wa(texto,m?.whatsapp);if(!window.open(url,'_blank'))location.href=url}; // si el navegador bloquea la pestaña, abre en esta
+  $('#team').onclick=e=>{const a=e.target.closest('[data-con]');if(a)R.con.value=a.dataset.con};
+
+  const fuera='target="_blank" rel="noopener"',iso='<img class="sin" src="assets/isotipo-blanco.png" alt="">';
+  const vacante='<div class="mb vac"><div class="ph"><img src="assets/isotipo-negro.png" alt=""></div><h3>Vacante abierta</h3><p>Buscamos barbero con ganas de sumarse al equipo de ONE.</p></div>';
+  // Servicio sin precio fijo: "Diseño freestyle" muestra "Cotizar mi diseño".
+  const cotizar=({nombre})=>{const mi='mi '+nombre.split(' ')[0].toLowerCase();return`<a class="cot" ${fuera} href="${esc(wa(`Buenas Alan, quiero cotizar ${mi} (${nombre}). Te cuento la idea:`))}">Cotizar ${esc(mi)}</a>`};
+  const pintar=({productos,servicios,equipo})=>{
+    $('#cards').innerHTML=productos.filter(p=>p.visible).map(p=>`<article class="card"><div class="ph">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`:iso}</div><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle)}</p><strong>${bs(p.precio)}</strong><a class="btn" ${fuera} href="${esc(wa(`Buenas Alan, ¿sigue disponible ${p.nombre}${p.precio==null?'':` a ${bs(p.precio)}`}?`))}" aria-label="Consultar por WhatsApp si sigue disponible ${esc(p.nombre)}">¿Sigue disponible?</a></article>`).join('')||'<p class="nada">Estamos reponiendo productos. Escribinos por WhatsApp y te decimos qué hay hoy.</p>';
+    $('#precios').innerHTML=servicios.map((x,i)=>`<label><input type="checkbox" value="${i}"><b>${esc(x.nombre)}</b>${x.precio==null?cotizar(x):`<span>${bs(x.precio)}</span>`}</label>`).join('');
+D={servicios,equipo};R.con.innerHTML=equipo.map((m,i)=>`<option value="${i}">${esc(m.nombre)}</option>`).join('');$('#quien').hidden=equipo.length<2;sumar();
+    $('#team').innerHTML=equipo.map((m,i)=>`<a class="mb" href="#reserva" data-con="${i}" aria-label="Reservar con ${esc(m.nombre)}"><div class="ph"><img ${m.foto?`class="pf" src="${esc(m.foto)}"`:'src="assets/isotipo-negro.png"'} alt=""></div><h3>${esc(m.nombre)}</h3><dl>${[['Rol',m.rol],['Especialidad',m.especialidad],['Experiencia',m.experiencia],['Instagram',m.instagram]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b||'—')}</dd>`).join('')}</dl><span class="go">Reservar con ${esc(m.nombre)} →</span></a>`).join('')+vacante.repeat(Math.max(0,3-equipo.length));
+  };
+  // Si la base no responde, se muestra lo que había al publicar: mejor un precio a confirmar por WhatsApp que una página vacía.
+  const traer=()=>cargar().catch(deInicio).then(pintar);
+  traer();addEventListener('storage',traer);
 
   // Pausar videos fuera de pantalla
   const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.15});
