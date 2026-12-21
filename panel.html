@@ -6,6 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Panel de ONE Barber</title>
 <link rel="icon" href="assets/isotipo-negro.png">
+<link rel="apple-touch-icon" href="assets/app-180.png">
+<link rel="manifest" href="panel.webmanifest">
+<meta name="apple-mobile-web-app-title" content="ONE Panel">
+<meta name="theme-color" content="#0d0d0d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -46,6 +50,8 @@ dialog{width:min(500px,94vw);max-height:92dvh;margin:auto;border:1px solid var(-
 dialog::backdrop{background:rgba(0,0,0,.75)}
 h2{font-weight:900;font-size:28px;margin-bottom:18px}
 .pie{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+#avisos{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--k2)}#avisos p{flex:1 1 220px;font-size:15px}
+#pedidos{margin:20px 0;padding:18px 18px 4px;border:2px solid var(--w);border-radius:16px}#pedidos h2{margin:0}#pedidos li{display:block}#pedidos li:last-child{border:0}#pedidos .pie{margin-top:12px}
 [role=alert]{color:#ffb4a6}[role=alert]:not(:empty){margin:10px 0}
 #acceso{max-width:400px;margin:9vh auto 0}#acceso img{width:110px;margin-bottom:28px}#acceso h1+p{margin:8px 0 22px;color:var(--g)}
 @media(max-width:520px){.pest{gap:6px}.pest button{flex:auto;padding:0 6px;font-size:15px}li{grid-template-columns:auto 1fr}li .acc{grid-column:1/-1;display:flex;justify-content:space-between}li.sinfoto{grid-template-columns:1fr auto}li.sinfoto .acc{grid-column:auto}}
@@ -57,8 +63,9 @@ h2{font-weight:900;font-size:28px;margin-bottom:18px}
 <p id="no" role="alert"></p><button class="btn">Entrar</button></form></main>
 <div class="caja" id="panel" hidden>
 <header><h1>Mi página</h1><div><a class="enlace" href="index.html" target="_blank">Ver la página</a><button class="enlace" id="salir">Salir</button></div></header>
+<div id="avisos" hidden><p role="status"></p><button class="btn">Activar avisos</button></div>
 <div class="pest" role="tablist"></div>
-<main id="lista" role="tabpanel"><p id="aviso" role="alert"></p><ul id="filas"></ul></main>
+<main id="lista" role="tabpanel"><p id="aviso" role="alert"></p><section id="pedidos" hidden><h2>Por confirmar</h2><ul></ul></section><ul id="filas"></ul></main>
 <button class="btn" id="agregar"></button>
 </div>
 <dialog id="ficha" aria-labelledby="titulo"><form id="form" novalidate><h2 id="titulo"></h2><img id="ver" alt="Vista previa de la foto"><div id="campos"></div><p id="error" role="alert"></p>
@@ -72,13 +79,15 @@ const TIPOS={
  productos:{t:'Productos',uno:'producto',campos:[['nombre','Nombre',60],['detalle','Detalle','80','Opcional. Tamaño, tipo o color'],['precio','Precio en bolivianos','','Solo el número. Vacío muestra una raya'],['foto','Foto']],pie:x=>[x.detalle,bs(x.precio)]},
  equipo:{t:'Equipo',uno:'integrante',campos:[['nombre','Nombre',60],['rol','Rol',80,'Ej: Barbero'],['especialidad','Especialidad',80],['experiencia','Experiencia',80,'Ej: 5 años'],['instagram','Instagram',80,'Ej: @usuario'],['whatsapp','WhatsApp',20,'Vacío, las reservas llegan al de Alan'],['foto','Foto']],pie:x=>[x.rol,x.especialidad]},
  servicios:{t:'Servicios',uno:'servicio',campos:[['nombre','Nombre',60],['precio','Precio en bolivianos','','Solo el número. Vacío muestra un botón para cotizar'],['minutos','Cuánto dura, en minutos','','Ej: 60. Con esto se calculan los horarios libres']],pie:x=>[x.precio==null?'A cotizar':bs(x.precio),dura(x.minutos)]}};
-let D={},tipo='turnos',cual=-1,foto=null,sb;const F=$('#form'),V=$('#ficha'),A=$('#acceso');
+let D={},tipo='turnos',cual=-1,foto=null,pedido=0,sb;const F=$('#form'),V=$('#ficha'),A=$('#acceso');
 const FALLO='No se guardó. Revisá la conexión y probá de nuevo. Si sigue, salí y volvé a entrar.';
 const nombre=x=>(TIPOS[tipo].nombre||(x=>x.nombre))(x);
 const conFoto=()=>TIPOS[tipo].campos.some(c=>c[0]=='foto');
 function pintar(){const T=TIPOS[tipo];
  $('.pest').innerHTML=Object.entries(TIPOS).map(([k,x])=>`<button role="tab" aria-selected="${k==tipo}" data-t="${k}">${x.t}</button>`).join('');
  $('#agregar').textContent='Agregar '+T.uno;
+ $('#pedidos').hidden=tipo!='turnos'||!D.pedidos.length;
+ $('#pedidos ul').innerHTML=D.pedidos.map(x=>`<li><b>${esc(cuando(x))}</b>${[x.nombre+', '+x.telefono,x.servicios,dura(x.minutos),barbero(x)].filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}<div class="pie"><button class="btn" data-c="${x.id}">Confirmar</button><a class="enlace" target="_blank" rel="noopener" href="${esc(wa(`Hola ${x.nombre}, soy de ONE Barber. Te escribo por tu turno del ${cuando(x)}:`,x.telefono))}">Escribirle</a><button class="enlace" data-x="${x.id}">Descartar</button></div></li>`).join('');
  $('#filas').innerHTML=D[tipo].map((x,i)=>`<li class="${conFoto()?'':'sinfoto'}${x.visible===false?' oculto':''}">${conFoto()?`<img class="mini" src="${esc(x.foto||'assets/isotipo-blanco.png')}" alt="">`:''}<div class="txt"><b>${esc(nombre(x))}</b>${T.pie(x).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div><div class="acc">${tipo=='productos'?`<button class="llave" role="switch" aria-checked="${x.visible}" aria-label="${esc(nombre(x))}, se ve en la página" data-i="${i}">${x.visible?'En la página':'Oculto'}</button>`:''}<button class="enlace" data-e="${i}" aria-label="Editar ${esc(nombre(x))}">Editar</button></div></li>`).join('')||`<li class="sinfoto">${tipo=='turnos'?'No hay turnos desde hoy. Se agregan al confirmar desde WhatsApp, o a mano.':'Todavía no hay nada acá.'}</li>`}
 // La foto se achica antes de subirla: las del celular pesan varios megas.
 async function achicar(archivo){const b=await createImageBitmap(archivo),k=Math.min(1,1300/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;
@@ -96,7 +105,7 @@ async function grabar(i,x,lienzo){const L=D[tipo],viejo=L[i];let nueva;
  if(tipo=='equipo'&&!x)D.turnos=D.turnos.filter(t=>t.barbero!=viejo.id);
  pintar()}
 async function con(b,hacer,donde){b.disabled=true;$(donde).textContent='';try{await hacer();return true}catch(e){$(donde).textContent=e?.code=='23P01'?'Ese horario ya está ocupado. Elegí otra hora o cancelá el turno que está ahí.':FALLO}finally{b.disabled=false}}
-function abrir(i,x=D[tipo][i]||{},titulo){cual=i;foto=null;const T=TIPOS[tipo];
+function abrir(i,x=D[tipo][i]||{},titulo){cual=i;foto=null;pedido=x.pedido||0;const T=TIPOS[tipo];
  if(x.inicio)x={...x,dia:x.inicio.slice(0,10),hora:x.inicio.slice(11,16)};
  $('#titulo').textContent=titulo||(i<0?'Agregar ':'Editar ')+T.uno;$('#borrar').hidden=i<0;$('#borrar').textContent=T.borrar||'Borrar';$('#error').textContent='';
  $('#ver').hidden=!x.foto;if(x.foto)$('#ver').src=x.foto;
@@ -110,19 +119,46 @@ F.onsubmit=async e=>{e.preventDefault();const x=cual<0?(tipo=='productos'?{visib
  else if(!x.nombre)return $('#error').textContent='Escribí el nombre.';
  if('precio'in x){if(!/^\d{0,5}$/.test(x.precio))return $('#error').textContent='Escribí el precio solo con números, sin puntos ni letras.';x.precio=x.precio?+x.precio:null}
  if(x.whatsapp&&!/^(591)?\d{8}$/.test(x.whatsapp.replace(/[\s+()-]/g,'')))return $('#error').textContent='El WhatsApp tiene que tener 8 números.';
- if(await con(e.submitter||F.querySelector('.btn'),()=>grabar(cual,x,foto),'#error'))V.close()};
+ if(await con(e.submitter||F.querySelector('.btn'),()=>grabar(cual,x,foto),'#error')){V.close();if(pedido)con(e.submitter||F.querySelector('.btn'),()=>quitar(pedido),'#aviso')}};
 $('.pest').onclick=e=>{const b=e.target.closest('button');if(b){tipo=b.dataset.t;$('#aviso').textContent='';pintar();$('.pest [aria-selected=true]').focus()}};
 $('#filas').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)return abrir(+b.dataset.e);const i=+b.dataset.i,x=D[tipo][i];await con(b,()=>grabar(i,{...x,visible:!x.visible}),'#aviso');$(`[data-i="${i}"]`)?.focus()};
+// Pedidos de clientes: confirmar abre la ficha llena; al guardarla, el pedido se va de la lista.
+const revisar=x=>abrir(-1,{inicio:x.inicio,minutos:x.minutos,barbero:x.barbero,nota:`${x.nombre}, ${x.telefono}, ${x.servicios}`.slice(0,120),pedido:x.id},'Confirmar turno');
+async function quitar(id){const{error}=await sb.from('pedidos').delete().eq('id',id);if(error)throw error;D.pedidos=D.pedidos.filter(x=>x.id!=id);pintar()}
+$('#pedidos').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=D.pedidos.find(p=>p.id==(b.dataset.c||b.dataset.x));if(b.dataset.c)revisar(x);else if(confirm(`¿Descartar el pedido de ${x.nombre}? No se le avisa al cliente.`))con(b,()=>quitar(x.id),'#aviso')};
 $('#agregar').onclick=()=>abrir(-1);$('#cancelar').onclick=()=>V.close();
 $('#borrar').onclick=async e=>{const b=e.currentTarget;if(confirm(`¿${tipo=='turnos'?'Cancelar el turno del':'Borrar'} "${nombre(D[tipo][cual])}"? No se puede deshacer.`)&&await con(b,()=>grabar(cual),'#error'))V.close()};
-const traer=async()=>{try{const[d,{data,error}]=await Promise.all([cargar(),sb.from('turnos').select().gte('inicio',hoy().slice(0,10)).order('inicio')]);if(error)throw error;D={...d,turnos:data};$('#agregar').hidden=false;pintar();confirmar()}
+const traer=async()=>{try{const[d,...r]=await Promise.all([cargar(),...['turnos','pedidos'].map(t=>sb.from(t).select().gte('inicio',hoy().slice(0,10)).order('inicio'))]);for(const{error}of r)if(error)throw error;if(V.open)return;D={...d,turnos:r[0].data,pedidos:r[1].data};$('#aviso').textContent='';$('#agregar').hidden=false;pintar();confirmar()}
  catch{$('#agregar').hidden=true;$('#aviso').textContent='No pudimos cargar los datos. Revisá la conexión y recargá la página.'}};
 // El enlace del WhatsApp trae el pedido en el #. Solo llena la ficha: se guarda cuando el barbero lo revisa y toca Guardar.
-function confirmar(){const q=new URLSearchParams(location.hash.slice(1)),d=q.get('d'),h=q.get('h');if(!d||!D.turnos)return;history.replaceState(null,'',location.pathname);
+function confirmar(){const q=new URLSearchParams(location.hash.slice(1)),d=q.get('d'),h=q.get('h'),p=q.get('p');if(!d&&!p||!D.turnos)return;history.replaceState(null,'',location.pathname);
+ const suyo=D.pedidos.filter(x=>p?x.id==p:x.inicio.slice(0,16)==`${d}T${h}`&&x.barbero==q.get('b'));
+ if(p||suyo.length==1){if(V.open)V.close();tipo='turnos';pintar();if(suyo[0])revisar(suyo[0]);else $('#aviso').textContent='Ese pedido ya no está: se confirmó o se descartó.';return}
  if(!/^\d{4}-\d\d-\d\d$/.test(d)||!/^\d\d:\d\d$/.test(h))return $('#aviso').textContent='El enlace del turno está incompleto. Agregalo a mano.';
  if(V.open)V.close();tipo='turnos';pintar();abrir(-1,{inicio:`${d}T${h}`,minutos:q.get('m')||60,barbero:q.get('b'),nota:(q.get('s')||'').slice(0,120)},'Confirmar turno')}
-addEventListener('hashchange',confirmar);
-const ver=dentro=>{$('#entrar').hidden=dentro;$('#panel').hidden=!dentro;if(dentro)traer()};
+addEventListener('hashchange',()=>{if(!$('#panel').hidden){if(V.open)V.close();traer()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden&&!V.open)traer()});
+// Avisos en este celular. En iPhone solo andan si el panel se abre desde la pantalla de inicio.
+const PUSH='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;let reg,publica;
+const anotar=async sub=>{const{error}=await sb.from('avisos').upsert({endpoint:sub.endpoint,suscripcion:sub.toJSON()});if(error)throw error};
+const decir=(t,boton)=>{$('#avisos').hidden=false;$('#avisos p').textContent=t;$('#avisos button').hidden=!boton};
+async function avisos(){
+ if(!PUSH){if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)decir('Para recibir avisos: tocá Compartir, después "Agregar a inicio", y abrí el panel desde ese ícono.');return}
+ navigator.serviceWorker.onmessage=e=>{if(e.data?.pedido)location.hash='p='+e.data.pedido};
+ try{await navigator.serviceWorker.register('sw.js');reg=await navigator.serviceWorker.ready;
+  if(Notification.permission=='denied')return decir('Los avisos están bloqueados. Activalos en los ajustes de notificaciones del celular.');
+  const sub=await reg.pushManager.getSubscription();if(sub){await anotar(sub);return decir('Avisos activados en este dispositivo.')}
+  publica=(await(await fetch(SUPA_URL+'/functions/v1/avisar')).json()).publica;if(!publica)throw 0;
+  decir('Recibí un aviso acá cada vez que alguien pide un turno.',true)}
+ catch{decir('No pudimos preparar los avisos. Recargá el panel para probar de nuevo.')}}
+$('#avisos button').onclick=async e=>{const b=e.currentTarget;b.disabled=true;
+ try{if(await Notification.requestPermission()!='granted')return decir('No diste permiso para los avisos. Podés activarlos en los ajustes de notificaciones del celular.');
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(publica.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
+  await anotar(sub);decir('Avisos activados en este dispositivo.')}
+ catch{decir('No se pudieron activar los avisos. Probá de nuevo.',true)}finally{b.disabled=false}};
+// Al salir, este dispositivo deja de recibir avisos: llevan datos de clientes.
+async function callar(){const sub=await reg?.pushManager.getSubscription();if(sub){await sb.from('avisos').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}
+const ver=dentro=>{$('#entrar').hidden=dentro;$('#panel').hidden=!dentro;if(dentro){traer();avisos()}};
 // Entrar no alcanza: la cuenta también tiene que estar anotada como dueño.
 async function esDueno(){const{data,error}=await sb.from('duenos').select('id');if(error)throw error;if(data.length)return true;await sb.auth.signOut();$('#no').textContent='Esta cuenta no tiene permiso para usar el panel.'}
 A.onsubmit=async e=>{e.preventDefault();const b=A.querySelector('.btn');b.disabled=true;$('#no').textContent='';
@@ -130,7 +166,7 @@ A.onsubmit=async e=>{e.preventDefault();const b=A.querySelector('.btn');b.disabl
   if(error)$('#no').textContent={invalid_credentials:'El correo o la contraseña no coinciden.',email_not_confirmed:'Falta confirmar el correo de esta cuenta en Supabase.',over_request_rate_limit:'Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.'}[error.code]||`No pudimos entrar. Probá de nuevo en un momento. (${error.code||error.status||'sin conexión'})`;
   else if(await esDueno()){A.reset();ver(true)}}
  catch{$('#no').textContent='No pudimos entrar. Revisá la conexión y probá de nuevo.'}b.disabled=false};
-$('#salir').onclick=()=>sb.auth.signOut({scope:'local'});
+$('#salir').onclick=async()=>{try{await callar()}catch{}sb.auth.signOut({scope:'local'})};
 (async()=>{
  try{const{createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm');sb=createClient(SUPA_URL,SUPA_CLAVE);
   const{data}=await sb.auth.getSession();ver(!!data.session&&!!await esDueno())}

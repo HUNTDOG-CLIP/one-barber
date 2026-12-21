@@ -106,6 +106,7 @@ nav a:hover{opacity:.6}
 .cuando{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin-top:32px}
 .cuando label{font-weight:600}.cuando small{font-weight:400;font-size:14px;color:#555;margin-left:6px}
 .cuando input,.cuando select{display:block;width:100%;height:50px;margin-top:8px;padding:0 14px;border:1px solid #777;border-radius:12px;background:#fff;color:var(--k);font:16px Inter,sans-serif}
+.priv{margin:8px 0 0;font-size:14px;color:#555}
 .sv .hs{margin-top:26px}.sv .hs legend{font:600 16px Inter,sans-serif;letter-spacing:0}.sv .hs p{margin:4px 0 12px;font-size:15px}
 #horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
 #horas label{position:relative;cursor:pointer}
@@ -244,6 +245,11 @@ footer img{width:64px}
         <label id="quien" hidden>Con quién<select name="con"></select></label>
       </div>
       <fieldset class="hs"><legend>Hora</legend><p id="avisohoras" aria-live="polite"></p><div id="horas"></div></fieldset>
+      <div class="cuando">
+        <label>Tu nombre<input name="nombre" maxlength="40" autocomplete="name"></label>
+        <label>Tu WhatsApp<input name="telefono" type="tel" maxlength="20" autocomplete="tel" placeholder="70000000"></label>
+      </div>
+      <p class="priv">Solo lo ve ONE Barber, para confirmarte el turno.</p>
       <div class="cta"><p class="total" aria-live="polite" id="total"></p><button class="btn dk">Enviar por WhatsApp →</button></div>
       <p id="falta" role="alert"></p>
     </form>
@@ -310,11 +316,13 @@ footer img{width:64px}
     if(R.dia.value==dia){O={dia,lista,falla};pintarHoras()}};
   const sumar=()=>{const l=elegidos();$('#total').textContent=l.length?`${l.length} ${l.length==1?'servicio':'servicios'}, ${dura(minutos(l))}. Total: ${total(l)}`:'Todavía no elegiste servicios.';pintarHoras()};
   R.dia.min=hoy().slice(0,10);
-  R.onchange=e=>{$('#falta').textContent='';if(e.target.name=='hora')return;if(e.target==R.dia){O={dia:'',lista:[]};buscar()}sumar()};
-  R.onsubmit=e=>{e.preventDefault();const l=elegidos(),dia=R.dia.value,hora=R.querySelector('[name=hora]:checked')?.value,m=D.equipo[R.con.value],falta=!l.length?'Marcá al menos un servicio.':malDia(dia)||(!hora?'Elegí la hora.':dia+'T'+hora<hoy().slice(0,16)?'Esa hora ya pasó. Elegí otra.':'');
+  R.onchange=e=>{$('#falta').textContent='';if(['hora','nombre','telefono'].includes(e.target.name))return;if(e.target==R.dia){O={dia:'',lista:[]};buscar()}sumar()};
+  R.onsubmit=e=>{e.preventDefault();const l=elegidos(),dia=R.dia.value,hora=R.querySelector('[name=hora]:checked')?.value,m=D.equipo[R.con.value],nombre=R.nombre.value.trim(),telefono=R.telefono.value.replace(/\D/g,''),falta=!l.length?'Marcá al menos un servicio.':malDia(dia)||(!hora?'Elegí la hora.':dia+'T'+hora<hoy().slice(0,16)?'Esa hora ya pasó. Elegí otra.':!nombre?'Escribí tu nombre.':!/^\d{8,15}$/.test(telefono)?'Escribí tu WhatsApp con sus 8 números.':'');
     $('#falta').textContent=falta;if(falta)return;
     const min=minutos(l),confirmar=new URL('panel.html',location.href)+'#'+new URLSearchParams({d:dia,h:hora,m:min,b:m?.id??'',s:l.map(x=>x.nombre).join(', ').slice(0,120)});
-    const texto=['Buenas, quiero reservar un turno en ONE Barber:',...l.map(x=>`- ${x.nombre}: ${x.precio==null?'a cotizar':bs(x.precio)}`),`Total: ${total(l)}`,'',`Día: ${new Date(dia+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}`,`Hora: ${hora} a ${enHora(enMin(hora)+min)}`,...(m&&D.equipo.length>1?[`Con: ${m.nombre}`]:[]),'','¿Me confirmás?','',`(Para el barbero, confirmar turno: ${confirmar} )`].join('\n');
+    const texto=[`Buenas, soy ${nombre}. Quiero reservar un turno en ONE Barber:`,...l.map(x=>`- ${x.nombre}: ${x.precio==null?'a cotizar':bs(x.precio)}`),`Total: ${total(l)}`,'',`Día: ${new Date(dia+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}`,`Hora: ${hora} a ${enHora(enMin(hora)+min)}`,...(m&&D.equipo.length>1?[`Con: ${m.nombre}`]:[]),'','¿Me confirmás?','',`(Para el barbero, confirmar turno: ${confirmar} )`].join('\n');
+    // Avisa al panel. Si falla no importa: el pedido igual llega por WhatsApp. Va como texto para no necesitar permiso previo del navegador.
+    fetch(SUPA_URL+'/functions/v1/avisar',{method:'POST',keepalive:true,body:JSON.stringify({barbero:m?.id,inicio:dia+'T'+hora,minutos:min,servicios:l.map(x=>x.nombre).join(', ').slice(0,200),nombre,telefono})}).catch(()=>{});
     const url=wa(texto,m?.whatsapp);if(!window.open(url,'_blank'))location.href=url}; // si el navegador bloquea la pestaña, abre en esta
   $('#team').onclick=e=>{const a=e.target.closest('[data-con]');if(a){R.con.value=a.dataset.con;sumar()}};
 
